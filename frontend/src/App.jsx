@@ -9,8 +9,7 @@ function MenuBar() {
                 <a className="logo-link" href="/">
                     <img className="site-logo" src={logo} alt="Audito Home" />
                 </a>
-                <a className="nav-link" href="/">HOME</a>
-                <a className="nav-link account-link" href="/signin"> SIGN IN </a>
+                <a className="sign-in-link" href="/signin"> SIGN IN </a>
             </nav>
         </header>
     )
@@ -84,8 +83,7 @@ function Recommendations() {
     }, [])
     return (
         <main className="home">
-            <h1>RECOMMENDATION</h1>
-            <p>Recommended songs for you.</p>
+            <h1>Recommendation</h1>
 
             {loading && <p>Loading recommendations...</p>}
             {error && <p role="alert">{error}</p>}
@@ -106,9 +104,8 @@ function Recommendations() {
 function SignIn() {
     return (
         <main className="home">
-            <h1>Sign in to Audito</h1>
+            <h1 className="sign-in-title">Sign in to Audito</h1>
             <button type="button" disabled>Continue with Google</button>
-            <button type="button" disabled>Continue with Apple</button>
         </main>
     )
 }

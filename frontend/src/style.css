@@ -23,7 +23,7 @@ body {
   min-height: 100vh;
   background-color: #0B1018;
   background-image: 
-    radial-gradient(ellipse at 65% 65%, var(--gradient-amber), transparent 65%),
+    radial-gradient(ellipse at 65% 65%, var(--gradient-amber), transparent 100%),
     radial-gradient(ellipse at 12% 0%, var(--gradient-blue), transparent 75%),
     radial-gradient(ellipse at 55% 0%, var(--gradient-gray), transparent 40%)
     ;
@@ -85,6 +85,23 @@ body {
 .account-link {
     margin-inline-start: auto;
 }
+.sign-in-link {
+  margin-inline-start: auto;
+  margin-bottom: 15px;
+  padding: 6px 12px;
+  background: var(--header-color-glass);
+  color: #A6B3C5;
+  border-radius: 8px;
+  font-size: 1em;
+  text-transform: capitalize;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.sign-in-link:is(:hover, :focus-visible) {
+  color: var(--primary-text);
+  background-color: var(--brand-blue);
+}
 
 /*Home Main*/
 .home {
@@ -95,12 +112,16 @@ body {
 
 .home h1 {
   margin: 0 1 8px;
-  font-size: 40px;
+  font-size: 32px;
 }
 
 .home > p {
-  font-size: 24px;
+  font-size: 20px;
   color: #A6B3C5;
+}
+
+.sign-in-title {
+  text-align: center;
 }
 
 /*Song Card*/
