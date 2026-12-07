@@ -1,6 +1,7 @@
 import sampleAlbum from './assets/albumCoverPH.svg'
 import logo from './assets/auditoMain.svg'
 import { useEffect, useState } from 'react'
+import googleLogo from './assets/google-g.png'
 
 function MenuBar() {
     return(
@@ -105,7 +106,15 @@ function SignIn() {
     return (
         <main className="home">
             <h1 className="sign-in-title">Sign in to Audito</h1>
-            <button type="button" disabled>Continue with Google</button>
+            <div className="sign-in-actions">
+                <a
+                    className="account-action google-sign-in"
+                    href="/api/auth/google/start"
+                >
+                    <img src={googleLogo} alt="" />
+                    <span>Continue with Google</span>
+                </a>
+            </div>
         </main>
     )
 }
