@@ -26,7 +26,9 @@ Audito is a music review platform where users rate and review songs, and get rec
 - `backend/`: Flask API (`api.py`), recommendation logic (`recommend.py`), and database code (`database/`)
 - `backend/data/`: dataset (`songs.csv`)
 
+## Live Server
 
+https://audito-sand.vercel.app/
 
 ## Running the website locally
 ### Prerequisites
