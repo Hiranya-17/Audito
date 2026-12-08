@@ -12,3 +12,5 @@ pandas
 scikit-learn
 flask
 gunicorn
+Authlib>=1.6,<2
+requests>=2.32,<3
