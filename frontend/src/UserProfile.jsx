@@ -50,3 +50,5 @@ function UserProfile({ userId }) {
 
   // ... rest of component ...
 }
+
+export default UserProfile
