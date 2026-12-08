@@ -2,6 +2,7 @@ import sampleAlbum from './assets/albumCoverPH.svg'
 import logo from './assets/auditoMain.svg'
 import { useEffect, useState } from 'react'
 import googleLogo from './assets/google-g.png'
+import UserProfile from './UserProfile'
 
 function MenuBar({ user, onSignOut }) {
     return(
@@ -10,30 +11,9 @@ function MenuBar({ user, onSignOut }) {
                 <a className="logo-link" href="/">
                     <img className="site-logo" src={logo} alt="Audito Home" />
                 </a>
-                {user ? (
-                    <details className="profile-dropdown">
-                        <summary
-                            className="profile-avatar"
-                            aria-label="Profile options"
-                        >
-                            {user.avatarUrl ? (
-                                <img src={user.avatarUrl} alt="" />
-                            ) : (
-                                <span>{user.name.slice(0, 1).toUpperCase()}</span>
-                            )}
-                        </summary>
-
-                        <div className="profile-dropdown-panel">
-                            <span>{user.name}</span>
-                            <a href="/profile">View profile</a>
-                            <button type="button" className="profile-sign-out" onClick={onSignOut}>
-                                Sign out
-                            </button>
-                        </div>
-                    </details>
-                ) : (
-                    <a className="sign-in-link" href="/signin">SIGN IN</a>
-                )}
+                <a className="nav-link" href="/">HOME</a>
+                <a className="nav-link" href="/profile">PROFILE</a>
+                <a className="nav-link account-link" href="/signin"> SIGN IN </a>
             </nav>
         </header>
     )
@@ -146,15 +126,8 @@ function SignIn() {
 function Profile({ user }) {
     return (
         <main className="home">
-            <h1>{user?.name?? 'Profile Page'}</h1>
-            {user ? (
-                <p>{user.name}</p>
-            ) : (
-                <>
-                    <p>Sign in to see your profile.</p>
-                    <a href="/signin">Sign in</a>
-                </>
-            )}
+            <h1>Profile Page</h1>
+            <UserProfile userId='6b182f8a0316153ec4954d58'/>
         </main>
     )
 }

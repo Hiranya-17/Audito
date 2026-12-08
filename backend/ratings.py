@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from bson import ObjectId
-from Mongo import reviews_collection, songs_collection
+from backend.Mongo import reviews_collection, songs_collection
 
 def rate(user_id, track_id, rating):
   # 1. Verify the song exists in songs_collection
