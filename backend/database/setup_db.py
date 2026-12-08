@@ -26,12 +26,20 @@ VALIDATORS = {
     },
     "users": {
         "bsonType": "object",
-        "required": ["username", "email", "password_hash", "created_at"],
+        "required": ["username", "created_at"],
+        "anyOf": [
+            {"required": ["email", "password_hash"]},
+            {"required": ["oauth_provider", "oauth_subject"]},
+        ],
         "properties": {
             "username": {"bsonType": "string", "minLength": 1},
             "email": {"bsonType": "string", "pattern": "^[^@\\s]+@[^@\\s]+$"},
-            # Hash only, never the plain password. Hashing happens in the auth code.
             "password_hash": {"bsonType": "string"},
+            "oauth_provider": {"enum": ["google", "apple"]},
+            "oauth_subject": {"bsonType": "string", "minLength": 1},
+            "oauth_email": {"bsonType": "string"},
+            "display_name": {"bsonType": "string"},
+            "avatar_url": {"bsonType": "string"},
             "created_at": {"bsonType": "date"},
         },
     },
@@ -53,16 +61,29 @@ INDEXES = {
     "songs": [
         # Powers the search bar: matches song title, artist, or album.
         IndexModel([("track_name", TEXT), ("artists", TEXT), ("album_name", TEXT)],
-                   weights={"track_name": 10, "artists": 5, "album_name": 1},
-                   name="song_search"),
+            weights={"track_name": 10, "artists": 5, "album_name": 1},
+            name="song_search"),
         IndexModel([("popularity", DESCENDING)]),
         IndexModel([("genres", ASCENDING)]),
     ],
-    "users": [
-        # Case-insensitive: "Maya" and "maya" count as the same username.
-        IndexModel([("username", ASCENDING)], unique=True,
-                   collation=Collation(locale="en", strength=2)),
-        IndexModel([("email", ASCENDING)], unique=True),
+        "users": [
+        IndexModel(
+            [("username", ASCENDING)],
+            unique=True,
+            collation=Collation(locale="en", strength=2),
+        ),
+        IndexModel(
+            [("email", ASCENDING)],
+            unique=True,
+            name="legacy_email_unique",
+            partialFilterExpression={"email": {"$type": "string"}},
+        ),
+        IndexModel(
+            [("oauth_provider", ASCENDING), ("oauth_subject", ASCENDING)],
+            unique=True,
+            name="oauth_identity_unique",
+            partialFilterExpression={"oauth_subject": {"$exists": True}},
+        ),
     ],
     "reviews": [
         # One review per user per song; saving again edits it.
@@ -82,6 +103,8 @@ def setup(db=None):
         else:
             db.create_collection(name, validator={"$jsonSchema": schema})
         db[name].create_indexes(INDEXES[name])
+        if name == "users" and "email_1" in db.users.index_information():
+            db.users.drop_index("email_1")
         print(f"  {name}: ok")
 
 

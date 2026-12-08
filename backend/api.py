@@ -5,6 +5,7 @@ import pandas as pd
 from auth import register_auth
 
 app = Flask(__name__)
+register_auth(app)
 
 
 @app.get("/api/recommendations")
