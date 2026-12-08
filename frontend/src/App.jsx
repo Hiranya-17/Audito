@@ -1,9 +1,10 @@
 import sampleAlbum from './assets/albumCoverPH.svg'
 import logo from './assets/auditoMain.svg'
 import { useEffect, useState } from 'react'
+import googleLogo from './assets/google-g.png'
 import UserProfile from './UserProfile'
 
-function MenuBar() {
+function MenuBar({ user, onSignOut }) {
     return(
         <header className="site-header">
             <nav className="navbar" aria-label="Main Navigation">
@@ -60,7 +61,8 @@ function Recommendations() {
     async function loadSongs() {
         try {
         const response = await fetch('/api/recommendations', {
-            signal: controller.signal
+            signal: controller.signal,
+            cache: 'no-store'
         })
 
         if (!response.ok) {
@@ -86,8 +88,7 @@ function Recommendations() {
     }, [])
     return (
         <main className="home">
-            <h1>RECOMMENDATION</h1>
-            <p>Recommended songs for you.</p>
+            <h1>Recommendation</h1>
 
             {loading && <p>Loading recommendations...</p>}
             {error && <p role="alert">{error}</p>}
@@ -108,14 +109,21 @@ function Recommendations() {
 function SignIn() {
     return (
         <main className="home">
-            <h1>Sign in to Audito</h1>
-            <button type="button" disabled>Continue with Google</button>
-            <button type="button" disabled>Continue with Apple</button>
+            <h1 className="sign-in-title">Sign in to Audito</h1>
+            <div className="sign-in-actions">
+                <a
+                    className="account-action google-sign-in"
+                    href="/api/auth/google/start"
+                >
+                    <img src={googleLogo} alt="" />
+                    <span>Continue with Google</span>
+                </a>
+            </div>
         </main>
     )
 }
 
-function Profile() {
+function Profile({ user }) {
     return (
         <main className="home">
             <h1>Profile Page</h1>
@@ -126,18 +134,29 @@ function Profile() {
 
 /*Actual Page Calling*/
 export default function App() {
-    const path = window.location.pathname
+    const [path, setPath] = useState(() => window.location.pathname)
+    const [user, setUser] = useState({
+        name: 'Test User',
+        avatarUrl: null,
+    })
+
+    function handleSignOut() {
+        setUser(null)
+        window.history.replaceState(null, '', '/')
+        setPath('/')
+    }
+
     let page = <Recommendations />
 
     if (path === '/signin') {
         page = <SignIn />
     } else if (path === '/profile') {
-        page = <Profile />
+        page = <Profile user={user} />
     }
 
     return (
         <>
-            <MenuBar />
+            <MenuBar user={user} onSignOut={handleSignOut}/>
             {page}
         </>
     )
