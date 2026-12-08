@@ -3,14 +3,37 @@ import logo from './assets/auditoMain.svg'
 import { useEffect, useState } from 'react'
 import googleLogo from './assets/google-g.png'
 
-function MenuBar() {
+function MenuBar({ user, onSignOut }) {
     return(
         <header className="site-header">
             <nav className="navbar" aria-label="Main Navigation">
                 <a className="logo-link" href="/">
                     <img className="site-logo" src={logo} alt="Audito Home" />
                 </a>
-                <a className="sign-in-link" href="/signin"> SIGN IN </a>
+                {user ? (
+                    <details className="profile-dropdown">
+                        <summary
+                            className="profile-avatar"
+                            aria-label="Profile options"
+                        >
+                            {user.avatarUrl ? (
+                                <img src={user.avatarUrl} alt="" />
+                            ) : (
+                                <span>{user.name.slice(0, 1).toUpperCase()}</span>
+                            )}
+                        </summary>
+
+                        <div className="profile-dropdown-panel">
+                            <span>{user.name}</span>
+                            <a href="/profile">View profile</a>
+                            <button type="button" className="profile-sign-out" onClick={onSignOut}>
+                                Sign out
+                            </button>
+                        </div>
+                    </details>
+                ) : (
+                    <a className="sign-in-link" href="/signin">SIGN IN</a>
+                )}
             </nav>
         </header>
     )
@@ -58,7 +81,8 @@ function Recommendations() {
     async function loadSongs() {
         try {
         const response = await fetch('/api/recommendations', {
-            signal: controller.signal
+            signal: controller.signal,
+            cache: 'no-store'
         })
 
         if (!response.ok) {
@@ -119,30 +143,47 @@ function SignIn() {
     )
 }
 
-function Profile() {
+function Profile({ user }) {
     return (
         <main className="home">
-            <h1>Profile Page</h1>
-            <p>Sign in to see your profile.</p>
-            <a href="/signin">Sign in</a>
+            <h1>{user?.name?? 'Profile Page'}</h1>
+            {user ? (
+                <p>{user.name}</p>
+            ) : (
+                <>
+                    <p>Sign in to see your profile.</p>
+                    <a href="/signin">Sign in</a>
+                </>
+            )}
         </main>
     )
 }
 
 /*Actual Page Calling*/
 export default function App() {
-    const path = window.location.pathname
+    const [path, setPath] = useState(() => window.location.pathname)
+    const [user, setUser] = useState({
+        name: 'Test User',
+        avatarUrl: null,
+    })
+
+    function handleSignOut() {
+        setUser(null)
+        window.history.replaceState(null, '', '/')
+        setPath('/')
+    }
+
     let page = <Recommendations />
 
     if (path === '/signin') {
         page = <SignIn />
     } else if (path === '/profile') {
-        page = <Profile />
+        page = <Profile user={user} />
     }
 
     return (
         <>
-            <MenuBar />
+            <MenuBar user={user} onSignOut={handleSignOut}/>
             {page}
         </>
     )
