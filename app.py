@@ -4,7 +4,10 @@ from flask_cors import CORS
 from backend.Mongo import users_collection, reviews_collection, songs_collection
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=[
+    "http://localhost:5173",
+    "https://your-frontend-app.vercel.app"
+])
 
 @app.route("/api/users/<user_id>", methods=["GET"])
 def get_user_profile(user_id):

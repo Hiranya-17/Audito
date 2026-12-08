@@ -1,64 +1,52 @@
 import React, { useState, useEffect } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+
 function UserProfile({ userId }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // ... existing state ...
+
+  async function fetchUser() {
+    try {
+      const response = await fetch(`${API_BASE}/api/users/${userId}`);
+      if (!response.ok) throw new Error('User not found');
+      const data = await response.json();
+      setUser(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    async function fetchUser() {
-      try {
-        const response = await fetch(`http://localhost:5001/api/users/${userId}`);
-        if (!response.ok) {
-          throw new Error('User not found');
-        }
-        const data = await response.json();
-        setUser(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
     fetchUser();
+
+    fetch(`${API_BASE}/api/songs`)
+      .then((res) => res.json())
+      .then((data) => {
+        setSongs(data);
+        if (data.length > 0) setSelectedTrack(data[0].track_id);
+      });
   }, [userId]);
 
-  if (loading) return <p>Loading profile...</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!user) return <p>No user found.</p>;
+  async function handleAddRating(e) {
+    e.preventDefault();
+    if (!selectedTrack) return;
 
-  const dateJoined = user.created_at
-    ? new Date(user.created_at).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : 'Unknown';
+    const response = await fetch(`${API_BASE}/api/ratings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        track_id: selectedTrack,
+        rating: Number(score),
+      }),
+    });
 
-  return (
-    <div style={{ padding: '20px', maxWidth: '500px', border: '1px solid #ccc', borderRadius: '8px' }}>
-      <h2>{user.username}</h2>
-      <p><strong>Date Joined:</strong> {dateJoined}</p>
+    if (response.ok) {
+      fetchUser();
+    }
+  }
 
-      <div className="user-ratings" style={{ marginTop: '20px' }}>
-        <h3>Rated Songs ({user.ratings?.length || 0})</h3>
-
-        {user.ratings && user.ratings.length > 0 ? (
-          <ul>
-            {user.ratings.map((item) => (
-              <li key={item.id}>
-                <strong>{item.track_name}</strong> — {item.artist}{' '}
-                <span>({item.rating} / 5 ★)</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>You haven't rated any songs yet.</p>
-        )}
-      </div>
-    </div>
-  );
+  // ... rest of component ...
 }
-
-export default UserProfile;
