@@ -2,7 +2,7 @@ import sampleAlbum from './assets/albumCoverPH.svg'
 import logo from './assets/auditoMain.svg'
 import { useEffect, useState } from 'react'
 import googleLogo from './assets/google-g.png'
-import UserProfile from './UserProfile'
+// import UserProfile from './UserProfile'
 
 function MenuBar({ user, onSignOut }) {
     return(
@@ -12,8 +12,13 @@ function MenuBar({ user, onSignOut }) {
                     <img className="site-logo" src={logo} alt="Audito Home" />
                 </a>
                 <a className="nav-link" href="/">HOME</a>
-                <a className="nav-link" href="/profile">PROFILE</a>
-                <a className="nav-link account-link" href="/signin"> SIGN IN </a>
+                <a className="nav-link" href="/profile">PROFILE</a>{user ? (
+                <button type="button" className="nav-link account-link" onClick={onSignOut}>
+                    SIGN OUT
+                </button>
+            ) : (
+                <a className="nav-link account-link" href="/signin">SIGN IN</a>
+            )}
             </nav>
         </header>
     )
@@ -124,26 +129,79 @@ function SignIn() {
 }
 
 function Profile({ user }) {
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState(null)
+    const avatarUrl = user?.avatarUrl
+    const initial = Array.from(user?.name?.trim() || 'A')[0].toUpperCase()
+
     return (
         <main className="home">
-            <h1>Profile Page</h1>
-            <UserProfile userId='6b182f8a0316153ec4954d58'/>
+            {user ? (
+                <div className="profile-header">
+                    <div className="profile-avatar profile-page-avatar">
+                        {user && (
+                                <div className="profile-avatar profile-page-avatar">
+                                    {avatarUrl && avatarUrl !== failedAvatarUrl ? (
+                                        <img
+                                            src={avatarUrl}
+                                            alt="Profile photo"
+                                            referrerPolicy="no-referrer"
+                                            onError={() => setFailedAvatarUrl(avatarUrl)}
+                                        />
+                                    ) : (
+                                        <span aria-label="Profile initial">{initial}</span>
+                                    )}
+                                </div>
+                            )}
+                    </div>
+
+                    <div className="profile-info">
+                        <h1>{user.name || 'Audito member'}</h1>
+                        {user.email && <p>{user.email}</p>}
+                    </div>
+                </div>
+            ) : (
+                <h1>Profile Page</h1>
+            )}
         </main>
     )
 }
 
 /*Actual Page Calling*/
 export default function App() {
-    const [path, setPath] = useState(() => window.location.pathname)
-    const [user, setUser] = useState({
-        name: 'Test User',
-        avatarUrl: null,
-    })
+    const path = window.location.pathname
+    const [user, setUser] = useState(null)
 
-    function handleSignOut() {
-        setUser(null)
-        window.history.replaceState(null, '', '/')
-        setPath('/')
+    useEffect(() => {
+        const controller = new AbortController()
+
+        async function loadSession() {
+            try {
+                const response = await fetch('/api/auth/session', {
+                    signal: controller.signal,
+                })
+                if (!response.ok) throw new Error('Could not load session')
+
+                const data = await response.json()
+                setUser(data.user)
+            } catch (error) {
+                if (error.name !== 'AbortError') console.error(error)
+            }
+        }
+
+        loadSession()
+        return () => controller.abort()
+    }, [])
+
+    async function handleSignOut() {
+        try {
+            const response = await fetch('/api/auth/logout', { method: 'POST' })
+            if (!response.ok) throw new Error('Sign out failed')
+
+            window.location.assign('/')
+        } catch (error) {
+            console.error(error)
+            window.alert('Could not sign out. Please try again.')
+        }
     }
 
     let page = <Recommendations />

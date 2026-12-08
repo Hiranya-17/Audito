@@ -179,6 +179,12 @@ body {
   cursor: pointer;
 }
 
+.profile-avatar.profile-page-avatar {
+  width: 96px;
+  height: 96px;
+  font-size: 36px;
+}
+
 .profile-avatar::-webkit-details-marker {
   display: none;
 }
@@ -217,6 +223,25 @@ body {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-page-avatar {
+  flex-shrink: 0;
+}
+
+.profile-info h1 {
+  margin: 0;
+}
+
+.profile-info p {
+  margin: 4px 0 0;
+  color: var(--secondary-text);
 }
 
 /*Home Main*/
