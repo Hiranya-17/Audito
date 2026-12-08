@@ -28,7 +28,7 @@ Audito is a music review platform where users rate and review songs, and get rec
 
 ## Live Server
 
-https://audito-n0r49si19-tighebis-projects.vercel.app/
+https://audito-sand.vercel.app/
 
 ## Running the website locally
 ### Prerequisites
