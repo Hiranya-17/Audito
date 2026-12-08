@@ -1,6 +1,7 @@
 import sampleAlbum from './assets/albumCoverPH.svg'
 import logo from './assets/auditoMain.svg'
 import { useEffect, useState } from 'react'
+import UserProfile from './UserProfile'
 
 function MenuBar() {
     return(
@@ -10,6 +11,7 @@ function MenuBar() {
                     <img className="site-logo" src={logo} alt="Audito Home" />
                 </a>
                 <a className="nav-link" href="/">HOME</a>
+                <a className="nav-link" href="/profile">PROFILE</a>
                 <a className="nav-link account-link" href="/signin"> SIGN IN </a>
             </nav>
         </header>
@@ -117,8 +119,7 @@ function Profile() {
     return (
         <main className="home">
             <h1>Profile Page</h1>
-            <p>Sign in to see your profile.</p>
-            <a href="/signin">Sign in</a>
+            <UserProfile userId='6b182f8a0316153ec4954d58'/>
         </main>
     )
 }
