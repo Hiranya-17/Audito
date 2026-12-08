@@ -2,6 +2,7 @@ from flask import Flask, jsonify
 from recommend import recommend, all_songs
 from pathlib import Path
 import pandas as pd
+from auth import register_auth
 
 app = Flask(__name__)
 
