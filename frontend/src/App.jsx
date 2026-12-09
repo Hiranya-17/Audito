@@ -128,6 +128,15 @@ function SignIn() {
     )
 }
 
+function Privacy() {
+    return (
+        <main className="home">
+            <h1>Privacy Policy</h1>
+            <p>Audito is a student club project. When you sign in with Google, we receive your name, email address, and profile picture. We use them only to create your account and show your ratings and reviews. We don't sell or share your data. To have your data deleted, contact tigheb@bu.edu.</p>
+        </main>
+    )
+}
+
 function Profile({ user }) {
     const [failedAvatarUrl, setFailedAvatarUrl] = useState(null)
     const avatarUrl = user?.avatarUrl
@@ -210,6 +219,8 @@ export default function App() {
         page = <SignIn />
     } else if (path === '/profile') {
         page = <Profile user={user} />
+    } else if (path === '/privacy') {
+        page = <Privacy />
     }
 
     return (
