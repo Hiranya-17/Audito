@@ -145,8 +145,8 @@ def register_auth(app):
                 return redirect("/signin?error=failed")
             name = read_apple_name() if provider == "apple" else None
             user = save_user(provider, claims, name)
-        except (OAuthError, JoseError, RequestException, PyMongoError, ValueError):
-            app.logger.warning("Sign-in failed for %s.", provider)
+        except (OAuthError, JoseError, RequestException, PyMongoError, ValueError) as e:
+            app.logger.warning("Sign-in failed for %s: %r", provider, e)
             return redirect("/signin?error=failed")
 
         session.clear()
