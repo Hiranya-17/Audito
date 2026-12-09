@@ -3,6 +3,5 @@
     { "source": "/api/:path*", "destination": "https://audito-24ql.onrender.com/api/:path*" },
     { "source": "/signin", "destination": "/index.html" },
     { "source": "/profile", "destination": "/index.html" }
-    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
