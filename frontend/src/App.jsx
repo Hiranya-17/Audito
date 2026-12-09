@@ -35,12 +35,12 @@ function SongCard({ song }) {
 
             <div className="song-info">
                 <h2>
-                    <a className="song-title-link" href={'/songs/${endureURIComponent(song.id)}'}>
+                    <a className="song-title-link" href={`/songs/${encodeURIComponent(song.id)}`}>
                         {song.title}
                     </a>
                 </h2>
                 <p className="song-artist">
-                    <a className="song-artist-link" href={'/artists/${endureURIComponent(song.artist)}'}>
+                    <a className="song-artist-link" href={`/artists/${encodeURIComponent(song.artist)}`}>
                         {song.artist}
                     </a>
                     {song.genre && (
